@@ -37,3 +37,9 @@ Panels, chips, buttons, the tab bar and sheets are translucent glass over a slow
 - Contrast, measured on the brightest spot of the aurora (script in the repo history): Text 11.7:1, TextMuted 5.7:1, Cyan 8.1:1, Amber 8.3:1 on a panel; plain Coral is 4.0:1, so text and icons use `CoralText` `#FF8A9E` (5.7:1). Bare text on the aurora (timer, status) is at least 6.2:1 for muted text.
 - Borders of things you tap use a uniform 45% white edge (3.9:1 against the panel). Decorative panels use a lit-corner rim.
 - Selected chips and primary buttons stay solid Violet with a gloss on top: Ink text on it is 5.3:1 or better.
+
+On the Record screen, the status, timer, quality line, live wave and level sit together in one glass display panel (28 dp radius), so the main readout stays legible whatever the aurora is doing.
+
+### iPhone
+
+`ios/Sonaric/Theme.swift` draws the same panels. On iOS 26, when built with Xcode 26 or newer, they use Apple's `glassEffect`; on older systems, and when the app is built with an older Xcode, they use `.ultraThinMaterial`. Both sit under a 62% dark scrim (`#101330`) and the same lit rim. Worst case on the brightest aurora spot, even if the system glass lifts the background by 15% white, Text is 12.9:1 and TextMuted 6.3:1 (calculated, not measured on a device). The aurora is a `Canvas` redrawn at up to 24 frames a second, drifting once a minute, and it stands still when Reduce Motion is on. Colors are the same tokens as Android.

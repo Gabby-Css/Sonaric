@@ -1,6 +1,6 @@
 # Sonaric
 
-A voice recorder for Android with real noise removal and a built-in music mixer. Built and tuned for the Samsung Galaxy A06. Works on any phone with Android 10 or newer.
+A voice recorder for Android and iPhone with real noise removal and a built-in music mixer. The Android app is tuned for the Samsung Galaxy A06 and works on any phone with Android 10 or newer. The iPhone app needs iOS 16 or newer.
 
 ![Sonaric logo](docs/logo.png)
 
@@ -35,6 +35,15 @@ Everything runs on the phone. There is no account, no internet permission and no
 
 Download `Sonaric-vX.Y.Z.apk` from the [Releases](../../releases) page on your phone, open it, allow installs from your browser or Files app if Android asks, and tap Install.
 
+### iPhone
+
+`Sonaric-vX.Y.Z-unsigned.ipa` on the same release page is the iPhone app. Apple only lets an iPhone install apps that are signed, and this file is **not signed** (there is no Apple developer certificate in this repository). To put it on a phone:
+
+- Sideload it with AltStore or Sideloadly and your own Apple ID. A free Apple ID works, but the app has to be renewed every 7 days.
+- Or open `ios/` in Xcode, set your team, and run it. With a paid Apple Developer account you can also send it to TestFlight.
+
+The iPhone app has the same five quality levels, the same noise removal code (ported to Swift and tested with the same checks), music while recording, a library with a player, and Clean a file. On iOS 26 it uses Apple's own Liquid Glass; on iOS 16 to 25 it uses system blur. Not in the iPhone version yet: markers, trimming in Clean a file, loudness boost for music, choosing the microphone, and remembering the music queue after the app is closed. Recordings are in the Files app under On My iPhone > Sonaric.
+
 ## Release (GitHub Actions)
 
 1. Push this repository to GitHub.
@@ -43,7 +52,9 @@ Download `Sonaric-vX.Y.Z.apk` from the [Releases](../../releases) page on your p
    - Push a tag: `git tag v1.0.0 && git push origin v1.0.0`
    - Or open **Actions > Release APK > Run workflow** and enter a version like `1.0.0`.
 
-The workflow runs the unit tests, builds the signed release APK, checks the signature with `apksigner`, and publishes `Sonaric-vX.Y.Z.apk` plus a `.sha256` file to a GitHub release.
+   - Or push a branch named `release/X.Y.Z` (for example `release/3.3.0`). This is handy where tags cannot be pushed.
+
+The workflow runs the unit tests, builds the signed release APK, checks the signature with `apksigner`, and publishes `Sonaric-vX.Y.Z.apk` plus a `.sha256` file to a GitHub release. A second job on a macOS runner tests the Swift noise remover, builds the iPhone app without signing and adds `Sonaric-vX.Y.Z-unsigned.ipa` to the same release.
 
 The version code is `major * 10000 + minor * 100 + patch`, so each part must be 0 to 99.
 
@@ -93,6 +104,14 @@ SONARIC_KEYSTORE_PASSWORD=... SONARIC_KEY_ALIAS=sonaric SONARIC_KEY_PASSWORD=...
 | Screens (Jetpack Compose) | `ui/` |
 
 The noise remover is a 512-point spectral Wiener filter with minimum-statistics noise tracking, decision-directed smoothing and a gain floor set by the strength control. On a desktop JVM it runs about 200 times faster than real time, so it keeps up easily on the A06.
+
+iPhone, on a Mac with a recent Xcode (the release job uses the newest stable one on the runner) and [XcodeGen](https://github.com/yonaskolb/XcodeGen): `bash ios/scripts/build_ipa.sh 3.3.0 30300` runs the DSP tests, generates the project, builds without signing and writes `ios/dist/`.
+
+| iPhone part | Where |
+| --- | --- |
+| Noise removal (Swift package, same algorithm as `dsp/`) | `ios/Packages/SonaricDSP/` |
+| Recording engine (AVAudioEngine), file writers, music, player | `ios/Sonaric/RecorderEngine.swift`, `Sinks.swift`, `MusicController.swift`, `PlayerController.swift` |
+| Screens (SwiftUI) and the glass look | `ios/Sonaric/*View.swift`, `Theme.swift` |
 
 ## Tips for the A06
 
