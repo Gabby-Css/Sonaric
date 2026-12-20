@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#FF0A0B15</color>
+    <color name="ink_light">#FF171A36</color>
+    <color name="violet">#FF8B6BFF</color>
+    <color name="cyan">#FF3DE0FF</color>
+    <color name="coral">#FFFF4D6D</color>
+</resources>
