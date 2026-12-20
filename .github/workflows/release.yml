@@ -3,6 +3,7 @@ name: Release APK
 on:
   push:
     tags: ["v*"]
+    branches: ["release/[0-9]*"]
   workflow_dispatch:
     inputs:
       version:
@@ -42,6 +43,8 @@ jobs:
           set -euo pipefail
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             V="${GITHUB_REF_NAME#v}"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            V="${GITHUB_REF_NAME#release/}"
           else
             V="$INPUT_VERSION"
           fi
