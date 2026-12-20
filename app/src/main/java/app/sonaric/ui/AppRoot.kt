@@ -10,12 +10,26 @@ import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -131,19 +145,26 @@ fun SonaricRoot(vm: MainViewModel) {
 
     BackHandler(enabled = tab != TAB_RECORD) { tab = TAB_RECORD }
 
+    Box(Modifier.fillMaxSize()) {
+    GlassBackdrop()
     Scaffold(
-        containerColor = Brand.Ink,
+        containerColor = Color.Transparent,
         contentColor = Brand.Text,
         snackbarHost = {
             SnackbarHost(snackbar) { data ->
-                Snackbar(snackbarData = data, containerColor = Brand.SurfaceHigh, contentColor = Brand.Text)
+                Snackbar(snackbarData = data, containerColor = Glass.sheet, contentColor = Brand.Text)
             }
         },
         bottomBar = {
-            NavigationBar(containerColor = Brand.Surface, contentColor = Brand.Text) {
-                NavItem(tab == TAB_RECORD, Glyph.Mic, "Record") { tab = TAB_RECORD }
-                NavItem(tab == TAB_LIBRARY, Glyph.Library, "Library") { tab = TAB_LIBRARY }
-                NavItem(tab == TAB_SETTINGS, Glyph.Tune, "Settings") { tab = TAB_SETTINGS }
+            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    NavItem(tab == TAB_RECORD, Glyph.Mic, "Record") { tab = TAB_RECORD }
+                    NavItem(tab == TAB_LIBRARY, Glyph.Library, "Library") { tab = TAB_LIBRARY }
+                    NavItem(tab == TAB_SETTINGS, Glyph.Tune, "Settings") { tab = TAB_SETTINGS }
+                }
             }
         },
     ) { padding ->
@@ -159,11 +180,12 @@ fun SonaricRoot(vm: MainViewModel) {
             }
         }
     }
+    }
 
     if (micDenied) {
         AlertDialog(
             onDismissRequest = { micDenied = false },
-            containerColor = Brand.Surface,
+            containerColor = Glass.sheet,
             titleContentColor = Brand.Text,
             textContentColor = Brand.TextMuted,
             title = { Text("Microphone is turned off", style = T.heading) },
@@ -189,18 +211,21 @@ fun SonaricRoot(vm: MainViewModel) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.NavItem(selected: Boolean, glyph: Glyph, label: String, onClick: () -> Unit) {
-    NavigationBarItem(
-        selected = selected,
-        onClick = onClick,
-        icon = { GlyphIcon(glyph, tint = if (selected) Brand.Cyan else Brand.TextMuted) },
-        label = { Text(label, style = T.caption) },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = Brand.Cyan,
-            selectedTextColor = Brand.Cyan,
-            unselectedIconColor = Brand.TextMuted,
-            unselectedTextColor = Brand.TextMuted,
-            indicatorColor = Brand.SurfaceHigh,
-        ),
-    )
+private fun RowScope.NavItem(selected: Boolean, glyph: Glyph, label: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(26.dp)
+    val tint = if (selected) Brand.Cyan else Brand.TextMuted
+    Column(
+        Modifier
+            .weight(1f)
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .then(if (selected) Modifier.background(Brand.Cyan.copy(alpha = 0.16f)).border(1.dp, Brand.Cyan.copy(alpha = 0.55f), shape) else Modifier)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        GlyphIcon(glyph, tint = tint)
+        Text(label, style = T.caption, color = tint)
+    }
 }

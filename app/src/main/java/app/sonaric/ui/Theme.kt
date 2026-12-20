@@ -24,6 +24,8 @@ object Brand {
     val Violet = Color(0xFF8B6BFF)
     val Cyan = Color(0xFF3DE0FF)
     val Coral = Color(0xFFFF4D6D)
+    /** Coral for text and icons on glass: 5.7:1 on the brightest panel, plain Coral is 4.0:1. */
+    val CoralText = Color(0xFFFF8A9E)
     val Mint = Color(0xFF34E5A7)
     val Amber = Color(0xFFFFC857)
 

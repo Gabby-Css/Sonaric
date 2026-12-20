@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -219,13 +220,10 @@ fun SonaricMark(modifier: Modifier = Modifier, markSize: Dp = 48.dp) {
 
 @Composable
 fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(Brand.Surface)
-            .border(1.dp, Brand.Outline, shape)
+            .glass(RoundedCornerShape(24.dp))
             .padding(16.dp),
         content = content,
     )
@@ -253,9 +251,9 @@ fun ChoiceChip(
         modifier
             .heightIn(min = 44.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(shape)
-            .background(if (selected) Brand.Violet else Brand.SurfaceHigh)
-            .border(1.dp, if (selected) Brand.Violet else Brand.OutlineStrong, shape)
+            .then(
+                if (selected) Modifier.glassAccent(shape, SolidColor(Brand.Violet)) else Modifier.glassControl(shape),
+            )
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = contentPadding),
         contentAlignment = Alignment.Center,
@@ -296,10 +294,10 @@ fun ToggleRow(
                 checkedTrackColor = Brand.Violet,
                 checkedBorderColor = Brand.Violet,
                 uncheckedThumbColor = Brand.TextMuted,
-                uncheckedTrackColor = Brand.SurfaceHigh,
-                uncheckedBorderColor = Brand.OutlineStrong,
+                uncheckedTrackColor = Color(0xFF23274D),
+                uncheckedBorderColor = Color(0xFF8F95CF),
                 disabledCheckedTrackColor = Brand.Violet,
-                disabledUncheckedTrackColor = Brand.SurfaceHigh,
+                disabledUncheckedTrackColor = Color(0xFF23274D),
             ),
         )
     }

@@ -137,7 +137,7 @@ fun LibraryScreen(vm: MainViewModel) {
         var text by remember(rn.id) { mutableStateOf(rn.name) }
         AlertDialog(
             onDismissRequest = { renaming = null },
-            containerColor = Brand.Surface,
+            containerColor = Glass.sheet,
             titleContentColor = Brand.Text,
             textContentColor = Brand.Text,
             title = { Text("Rename recording", style = T.heading) },
@@ -161,7 +161,7 @@ fun LibraryScreen(vm: MainViewModel) {
     if (del != null) {
         AlertDialog(
             onDismissRequest = { deleting = null },
-            containerColor = Brand.Surface,
+            containerColor = Glass.sheet,
             titleContentColor = Brand.Text,
             textContentColor = Brand.TextMuted,
             title = { Text("Delete this recording?", style = T.heading) },
@@ -170,7 +170,7 @@ fun LibraryScreen(vm: MainViewModel) {
                 TextButton(onClick = {
                     vm.delete(del)
                     deleting = null
-                }) { Text("Delete", color = Brand.Coral) }
+                }) { Text("Delete", color = Brand.CoralText) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep it", color = Brand.Text) } },
         )
@@ -217,15 +217,14 @@ private fun RecordingRow(rec: Recording, playing: Boolean, onClick: () -> Unit) 
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .clip(shape)
-            .background(if (playing) Brand.SurfaceHigh else Brand.Surface)
-            .border(1.dp, if (playing) Brand.Violet else Brand.Outline, shape)
+            .glass(shape)
+            .then(if (playing) Modifier.border(1.5.dp, Brand.Violet, shape) else Modifier)
             .clickable(role = Role.Button, onClickLabel = "Open ${rec.name}", onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).clip(CircleShape).background(Brand.SurfaceHigh).border(1.dp, Brand.OutlineStrong, CircleShape),
+            Modifier.size(44.dp).glassControl(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             GlyphIcon(Glyph.Play, tint = Brand.Cyan, iconSize = 22.dp)

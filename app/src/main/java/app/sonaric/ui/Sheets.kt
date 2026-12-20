@@ -75,7 +75,7 @@ fun PlayerSheet(
     ModalBottomSheet(
         onDismissRequest = { player.close() },
         sheetState = sheetState,
-        containerColor = Brand.Surface,
+        containerColor = Glass.sheet,
         contentColor = Brand.Text,
     ) {
         Column(
@@ -201,7 +201,7 @@ fun EnhanceSheet(vm: MainViewModel, target: EnhanceTarget, onDismiss: () -> Unit
             onDismiss()
         },
         sheetState = sheetState,
-        containerColor = Brand.Surface,
+        containerColor = Glass.sheet,
         contentColor = Brand.Text,
     ) {
         Column(

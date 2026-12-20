@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersionName: String = (findProperty("appVersionName") as String?) ?: "1.0.0"
-val appVersionCode: Int = ((findProperty("appVersionCode") as String?) ?: "1").toInt()
+val appVersionName: String = (findProperty("appVersionName") as String?) ?: "3.3.0"
+val appVersionCode: Int = ((findProperty("appVersionCode") as String?) ?: "30300").toInt()
 val keystorePath: String? = System.getenv("SONARIC_KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
 
 android {

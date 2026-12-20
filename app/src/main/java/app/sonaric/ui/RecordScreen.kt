@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -171,9 +172,7 @@ private fun RoutePill(headphones: Boolean) {
     Row(
         Modifier
             .heightIn(min = 36.dp)
-            .clip(shape)
-            .background(Brand.SurfaceHigh)
-            .border(1.dp, Brand.Outline, shape)
+            .glass(shape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -188,7 +187,7 @@ private fun StatusPill(status: RecStatus) {
     val (text, color) = when (status) {
         RecStatus.IDLE -> "READY" to Brand.TextMuted
         RecStatus.STARTING -> "STARTING" to Brand.Amber
-        RecStatus.RECORDING -> "RECORDING" to Brand.Coral
+        RecStatus.RECORDING -> "RECORDING" to Brand.CoralText
         RecStatus.PAUSED -> "PAUSED" to Brand.Amber
         RecStatus.SAVING -> "SAVING" to Brand.Cyan
     }
@@ -205,9 +204,7 @@ private fun SideButton(glyph: Glyph, label: String, enabled: Boolean, onClick: (
         Modifier
             .size(64.dp)
             .alpha(if (enabled) 1f else 0.35f)
-            .clip(CircleShape)
-            .background(Brand.SurfaceHigh)
-            .border(1.dp, Brand.OutlineStrong, CircleShape)
+            .glassControl(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -238,8 +235,7 @@ private fun RecordButton(status: RecStatus, level: Float, onClick: () -> Unit) {
             Modifier
                 .size(84.dp)
                 .alpha(if (enabled) 1f else 0.5f)
-                .clip(CircleShape)
-                .background(Brand.recordBrush)
+                .glassAccent(CircleShape, Brand.recordBrush)
                 .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
@@ -302,8 +298,7 @@ private fun MusicPanel(vm: MainViewModel, onPick: () -> Unit, headphones: Boolea
                 Box(
                     Modifier
                         .size(56.dp)
-                        .clip(CircleShape)
-                        .background(Brand.Violet)
+                        .glassAccent(CircleShape, SolidColor(Brand.Violet))
                         .clickable(role = Role.Button, onClickLabel = if (m.playing) "Pause music" else "Play music") { controller.toggle() }
                         .semantics { contentDescription = if (m.playing) "Pause music" else "Play music" },
                     contentAlignment = Alignment.Center,
@@ -343,8 +338,7 @@ private fun RouteHint(headphones: Boolean, echoCancel: Boolean, recording: Boole
         Modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Brand.SurfaceHigh)
+            .glassControl(RoundedCornerShape(16.dp))
             .padding(12.dp),
     ) {
         Text(
@@ -381,8 +375,7 @@ fun PrimaryButton(text: String, glyph: Glyph?, onClick: () -> Unit, modifier: Mo
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(shape)
-            .background(Brand.Violet)
+            .glassAccent(shape, SolidColor(Brand.Violet))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.Center,
@@ -399,14 +392,12 @@ fun PrimaryButton(text: String, glyph: Glyph?, onClick: () -> Unit, modifier: Mo
 @Composable
 fun SecondaryButton(text: String, glyph: Glyph?, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false) {
     val shape = RoundedCornerShape(50)
-    val tint = if (danger) Brand.Coral else Brand.Text
+    val tint = if (danger) Brand.CoralText else Brand.Text
     Row(
         modifier
             .heightIn(min = 48.dp)
             .alpha(if (enabled) 1f else 0.4f)
-            .clip(shape)
-            .background(Brand.SurfaceHigh)
-            .border(1.dp, Brand.OutlineStrong, shape)
+            .glassControl(shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.Center,
@@ -507,9 +498,8 @@ private fun QualityRow(q: Quality, selected: Boolean, enabled: Boolean, onSelect
             .fillMaxWidth()
             .heightIn(min = 60.dp)
             .alpha(if (enabled) 1f else 0.5f)
-            .clip(shape)
-            .background(if (selected) Brand.SurfaceHigh else Brand.Surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) Brand.Violet else Brand.OutlineStrong, shape)
+            .glassControl(shape)
+            .then(if (selected) Modifier.border(2.dp, Brand.Violet, shape) else Modifier)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,

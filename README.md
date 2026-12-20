@@ -77,7 +77,7 @@ You need JDK 17 and the Android SDK (platform 35).
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/
 SONARIC_KEYSTORE_FILE=/path/sonaric-release.p12 \
 SONARIC_KEYSTORE_PASSWORD=... SONARIC_KEY_ALIAS=sonaric SONARIC_KEY_PASSWORD=... \
-./gradlew assembleRelease -PappVersionName=1.0.0 -PappVersionCode=10000
+./gradlew assembleRelease -PappVersionName=3.3.0 -PappVersionCode=30300
 ```
 
 ## How it is built
