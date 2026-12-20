@@ -78,7 +78,14 @@ fun RecordScreen(vm: MainViewModel, onStartRequested: () -> Unit, onPickMusic: (
         }
 
         // ---- hero: timer + live meter
-        Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .glass(RoundedCornerShape(28.dp))
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             StatusPill(rec.status)
             Text(
                 formatClock(rec.elapsedMs),

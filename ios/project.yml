@@ -1,0 +1,44 @@
+name: Sonaric
+options:
+  bundleIdPrefix: app.sonaric
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  SonaricDSP:
+    path: Packages/SonaricDSP
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "3.3.0"
+    CURRENT_PROJECT_VERSION: "30300"
+targets:
+  Sonaric:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sonaric
+    dependencies:
+      - package: SonaricDSP
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: Sonaric
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes:
+          - audio
+        NSMicrophoneUsageDescription: Sonaric records sound with the microphone, only when you press record.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.sonaric.recorder
+        PRODUCT_NAME: Sonaric
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO

@@ -22,6 +22,10 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      code: ${{ steps.ver.outputs.code }}
+      tag: ${{ steps.ver.outputs.tag }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -138,6 +142,7 @@ jobs:
             echo "- Noise removal while recording, plus a Clean a file tool for any audio file."
             echo "- Voice, Lecture, Studio and Music profiles, rumble filter, auto volume, input boost."
             echo "- Markers, waveform player with speed control, share and rename."
+            echo "- Liquid glass look: translucent panels, a floating glass tab bar and a slow aurora background."
             if [ "$ONE_OFF" = "true" ]; then
               echo
               echo "> This build was signed with a one-off key. To update later without uninstalling, add the signing secrets described in keystore/README.md and release again."
@@ -166,4 +171,53 @@ jobs:
               --title "Sonaric v${APP_VERSION}" \
               --notes-file release-notes.md \
               --target "$GITHUB_SHA"
+          fi
+
+  ios:
+    needs: release
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Pick the newest stable Xcode
+        run: |
+          set -euo pipefail
+          XC="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Test the noise removal, build the iPhone app
+        env:
+          APP_VERSION: ${{ needs.release.outputs.version }}
+          APP_CODE: ${{ needs.release.outputs.code }}
+        run: bash ios/scripts/build_ipa.sh "$APP_VERSION" "$APP_CODE"
+
+      - name: Add the iPhone file to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+          APP_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" \
+            "ios/dist/Sonaric-v${APP_VERSION}-unsigned.ipa" \
+            "ios/dist/Sonaric-v${APP_VERSION}-unsigned.ipa.sha256" --clobber
+          BODY="$(gh release view "$TAG" --json body -q .body)"
+          if ! grep -q "^### iPhone" <<< "$BODY"; then
+            {
+              printf '%s\n' "$BODY"
+              echo
+              echo "### iPhone (iOS 16 and newer)"
+              echo "\`Sonaric-v${APP_VERSION}-unsigned.ipa\` is the same recorder for iPhone, with the same noise removal and a glass look that uses Apple's Liquid Glass on iOS 26."
+              echo
+              echo "Apple does not allow tap-to-install files from outside the App Store, so this file is **not signed**. Install it with a sideloading tool such as AltStore or Sideloadly using your own Apple ID (a free one works, but the app must be renewed every 7 days), or sign it in Xcode with your developer account."
+            } > release-notes-ios.md
+            gh release edit "$TAG" --notes-file release-notes-ios.md
           fi

@@ -42,3 +42,31 @@ jobs:
           name: Sonaric-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pick the newest stable Xcode
+        run: |
+          set -euo pipefail
+          XC="$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|candidate' | sort -V | tail -1)"
+          echo "Using $XC"
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Test the noise removal, build the iPhone app
+        run: bash ios/scripts/build_ipa.sh 3.3.0 30300
+
+      - name: Upload iPhone build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonaric-iphone-unsigned
+          path: ios/dist/*.ipa
+          if-no-files-found: error
